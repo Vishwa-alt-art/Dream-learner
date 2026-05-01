@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: dream-learner-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false          # Set this manually in Render dashboard
+      - key: JWT_SECRET
+        sync: false          # Set this manually in Render dashboard
+      - key: GEMINI_API_KEY
+        sync: false          # Set this manually in Render dashboard
+      - key: ALLOWED_ORIGINS
+        sync: false          # Set to your Netlify URL after deploying frontend

@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dream Learner — Everyone Has A Dream</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0d0b1a;
+    --ink2: #1e1a3a;
+    --ink3: #2d2855;
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --rose: #c96b8a;
+    --sky: #5b8ad4;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --text: #f0eaff;
+    --muted: rgba(240,234,255,0.5);
+    --muted2: rgba(240,234,255,0.25);
+    --r: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── STAR CANVAS ─── */
+  #stars-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── NEBULA BG ─── */
+  .nebula {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 30%, rgba(91,138,212,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 70%, rgba(201,106,138,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(30,26,58,0.8) 0%, transparent 100%);
+  }
+
+  /* ─── PAGE SYSTEM ─── */
+  .page {
+    display: none;
+    min-height: 100vh;
+    position: relative; z-index: 1;
+    padding: 2rem 1rem;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .page.active { display: flex; animation: pageIn 0.5s cubic-bezier(.22,1,.36,1); }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04) inset, 0 24px 64px rgba(0,0,0,0.5);
+    width: 100%; max-width: 480px;
+    padding: 2.5rem 2rem;
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  .display {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .display.lg { font-size: clamp(2.4rem, 6vw, 3.8rem); }
+  .display.md { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+  .display.sm { font-size: 1.5rem; }
+
+  .italic { font-style: italic; }
+
+  .gold-text {
+    background: linear-gradient(135deg, var(--gold), var(--gold2), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .body-text { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+  .label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* ─── PROGRESS ─── */
+  .progress-bar-wrap {
+    width: 100%; max-width: 480px;
+    margin-bottom: 1.5rem;
+  }
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), var(--rose), var(--gold));
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(.22,1,.36,1);
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.7rem; color: var(--muted2);
+    margin-bottom: 0.5rem;
+  }
+
+  /* ─── INPUTS ─── */
+  input[type=text], input[type=email], input[type=password], textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted2); }
+  input:focus, textarea:focus {
+    border-color: rgba(201,168,76,0.5);
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+  }
+  textarea { resize: none; line-height: 1.6; }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(201,168,76,0.4);
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #c9a84c, #e8c97a, #c9a84c);
+    background-size: 200%;
+    color: var(--ink);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+  }
+  .btn-primary:hover {
+    background-position: right;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(201,168,76,0.4);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+  .btn-sm { width: auto; padding: 0.6rem 1.2rem; font-size: 0.8rem; }
+
+  .row { display: flex; gap: 0.75rem; }
+  .row .btn { flex: 1; }
+
+  /* ─── OPTION CHIPS ─── */
+  .options-grid { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option-chip {
+    display: flex; align-items: center; gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .option-chip:hover { background: rgba(201,168,76,0.08); border-color: rgba(201,168,76,0.3); color: var(--text); }
+  .option-chip.selected { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.5); color: var(--text); }
+  .option-chip .chip-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .option-chip .chip-body { flex: 1; }
+  .option-chip .chip-title { font-weight: 500; color: inherit; }
+  .option-chip .chip-sub { font-size: 0.75rem; color: var(--muted2); margin-top: 1px; }
+  .option-chip .check {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option-chip.selected .check { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+
+  /* ─── TAGS ─── */
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .tag {
+    padding: 0.35rem 0.85rem;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tag:hover { border-color: rgba(201,168,76,0.4); color: var(--text); }
+  .tag.selected { background: rgba(201,168,76,0.15); border-color: rgba(201,168,76,0.6); color: var(--gold2); }
+
+  /* ─── INLINE PILL ─── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 99px;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .pill-sky { background: rgba(91,138,212,0.15); border: 1px solid rgba(91,138,212,0.3); color: #8ab4ff; }
+  .pill-rose { background: rgba(201,106,138,0.15); border: 1px solid rgba(201,106,138,0.3); color: #f4a0be; }
+  .pill-gold { background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3); color: var(--gold2); }
+
+  /* ─── DIVIDER ─── */
+  .divider { display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+  .divider span { font-size: 0.72rem; color: var(--muted2); }
+
+  /* ─── ALERTS ─── */
+  .alert {
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .alert.error { background: rgba(220,60,60,0.15); border: 1px solid rgba(220,60,60,0.3); color: #ff9999; display: block; }
+  .alert.success { background: rgba(60,180,100,0.15); border: 1px solid rgba(60,180,100,0.3); color: #7dffc0; display: block; }
+
+  /* ─── GLASS INFO BOX ─── */
+  .info-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .info-row { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .info-row:last-child { margin-bottom: 0; }
+  .info-dot { color: var(--gold); flex-shrink: 0; margin-top: 0.15rem; }
+
+  /* ─── LANDING ─── */
+  #page-landing {
+    text-align: center;
+    gap: 0;
+  }
+  .landing-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 99px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--gold2);
+    margin-bottom: 1.75rem;
+    letter-spacing: 0.05em;
+  }
+  .landing-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .landing-title { margin-bottom: 1.25rem; }
+  .landing-sub { max-width: 420px; margin: 0 auto 2.5rem; }
+
+  .landing-btns { display: flex; flex-direction: column; gap: 0.75rem; max-width: 320px; margin: 0 auto 3rem; }
+  .landing-btns .btn { width: 100%; }
+
+  .stats { display: flex; gap: 2.5rem; justify-content: center; margin-top: 0.5rem; }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; }
+  .stat-label { font-size: 0.7rem; color: var(--muted2); margin-top: 0.1rem; }
+
+  /* ─── DASHBOARD ─── */
+  #page-dashboard { align-items: stretch; padding: 0; display: none; flex-direction: column; }
+  #page-dashboard.active { display: flex; }
+
+  .dash-header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,11,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dash-logo { display: flex; align-items: center; gap: 0.6rem; }
+  .dash-logo-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--ink3), var(--sky));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .dash-logo-text { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; }
+
+  .dash-nav { display: flex; gap: 0.5rem; }
+  .nav-tab {
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.78rem; font-weight: 500;
+    cursor: pointer; border: none;
+    background: transparent; color: var(--muted);
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .nav-tab:hover { background: var(--glass); color: var(--text); }
+  .nav-tab.active { background: rgba(201,168,76,0.15); color: var(--gold2); }
+
+  .dash-body { flex: 1; padding: 2rem 1.5rem; max-width: 960px; margin: 0 auto; width: 100%; }
+
+  .dash-welcome { margin-bottom: 2rem; }
+  .dash-welcome h1 { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; }
+  .dash-welcome p { color: var(--muted); font-size: 0.88rem; margin-top: 0.25rem; }
+
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+
+  .dash-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r);
+    padding: 1.4rem;
+    transition: border-color 0.2s;
+  }
+  .dash-card:hover { border-color: rgba(201,168,76,0.2); }
+  .dash-card-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted2); margin-bottom: 0.75rem; }
+  .dash-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .dash-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  .score-bar-wrap { margin-top: 0.6rem; }
+  .score-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .score-name { font-size: 0.75rem; color: var(--muted); width: 70px; flex-shrink: 0; text-transform: capitalize; }
+  .score-track { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--sky), var(--gold)); transition: width 1s cubic-bezier(.22,1,.36,1); }
+  .score-val { font-size: 0.7rem; color: var(--muted2); width: 28px; text-align: right; }
+
+  .task-card {
+    background: linear-gradient(135deg, rgba(91,138,212,0.08), rgba(201,106,138,0.08));
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 1rem;
+    font-size: 0.85rem; color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 0.75rem;
+  }
+
+  /* ─── AI CHAT ─── */
+  #ai-btn {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ink3), var(--sky));
+    border: 1px solid rgba(91,138,212,0.4);
+    box-shadow: 0 4px 20px rgba(91,138,212,0.3);
+    cursor: pointer; font-size: 1.3rem;
+    display: none; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  #ai-btn:hover { transform: scale(1.08); box-shadow: 0 8px 28px rgba(91,138,212,0.4); }
+  #ai-btn.visible { display: flex; }
+
+  #ai-modal {
+    position: fixed; bottom: 5rem; right: 1.5rem; z-index: 200;
+    width: min(360px, calc(100vw - 2rem));
+    height: 460px;
+    background: rgba(13,11,26,0.96);
+    border: 1px solid rgba(91,138,212,0.25);
+    border-radius: var(--r);
+    backdrop-filter: blur(32px);
+    display: none; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    animation: pageIn 0.3s ease;
+  }
+  #ai-modal.open { display: flex; }
+
+  .ai-header {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .ai-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--sky), var(--rose));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .ai-header-info p { font-size: 0.82rem; font-weight: 600; }
+  .ai-header-info span { font-size: 0.68rem; color: #5dffa0; display: flex; align-items: center; gap: 0.3rem; }
+  .ai-header-info span::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #5dffa0; }
+
+  .ai-messages {
+    flex: 1; overflow-y: auto;
+    padding: 1rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .ai-messages::-webkit-scrollbar { width: 4px; }
+  .ai-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .msg { max-width: 85%; font-size: 0.82rem; line-height: 1.55; }
+  .msg-ai {
+    align-self: flex-start;
+    background: rgba(91,138,212,0.12);
+    border: 1px solid rgba(91,138,212,0.2);
+    border-radius: 0 12px 12px 12px;
+    padding: 0.65rem 0.9rem;
+    color: var(--text);
+  }
+  .msg-user {
+    align-self: flex-end;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 12px 0 12px 12px;
+    padding: 0.65rem 0.9rem;
+    color: var(--gold2);
+  }
+  .typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .typing-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(91,138,212,0.6);
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+  .ai-input-wrap {
+    padding: 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; gap: 0.5rem;
+  }
+  .ai-input-wrap input { border-radius: 8px; font-size: 0.82rem; padding: 0.65rem 0.85rem; }
+  .ai-send {
+    width: 36px; height: 36px; flex-shrink: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--sky), var(--rose));
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 0.9rem;
+    transition: all 0.2s; align-self: flex-end;
+  }
+  .ai-send:hover { transform: scale(1.08); }
+
+  /* ─── COMMUNITY ─── */
+  .community-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+  .community-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 1.1rem;
+    transition: border-color 0.2s;
+  }
+  .community-card:hover { border-color: rgba(201,168,76,0.2); }
+  .cc-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ink3), var(--rose));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 0.65rem;
+  }
+  .cc-name { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.15rem; }
+  .cc-dream { font-size: 0.75rem; color: var(--muted); line-height: 1.5; margin-bottom: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cc-follow { width: 100%; padding: 0.45rem; border-radius: 7px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .cc-follow.unfollow { background: rgba(201,168,76,0.15); color: var(--gold2); border: 1px solid rgba(201,168,76,0.3); }
+  .cc-follow.follow { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: var(--ink); }
+  .cc-follow.follow:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(201,168,76,0.3); }
+
+  /* ─── CAPSULES ─── */
+  .capsule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .capsule-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 12px; overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .capsule-card:hover { transform: translateY(-3px); border-color: rgba(201,168,76,0.2); }
+  .capsule-thumb {
+    height: 120px; background: linear-gradient(135deg, var(--ink3), var(--ink2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; position: relative;
+  }
+  .capsule-dur { position: absolute; bottom: 6px; right: 8px; font-size: 0.65rem; background: rgba(0,0,0,0.7); padding: 2px 6px; border-radius: 4px; }
+  .capsule-body { padding: 0.85rem; }
+  .capsule-title { font-size: 0.82rem; font-weight: 500; line-height: 1.45; margin-bottom: 0.5rem; }
+  .capsule-prog { height: 3px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .capsule-prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--sky), var(--gold)); }
+
+  /* ─── LEARNING TEST ─── */
+  .test-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .test-mode-card {
+    padding: 1.2rem; border-radius: 12px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .test-mode-card:hover { border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.06); }
+  .test-mode-card.done { border-color: rgba(91,138,212,0.4); background: rgba(91,138,212,0.08); }
+  .test-mode-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .test-mode-label { font-size: 0.82rem; font-weight: 600; }
+  .test-mode-score { font-size: 0.72rem; color: var(--gold2); margin-top: 0.25rem; }
+
+  /* ─── QUIZ ─── */
+  .quiz-q { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.85rem; line-height: 1.55; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-opt {
+    padding: 0.75rem 1rem; border-radius: 9px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer; font-size: 0.85rem; text-align: left;
+    font-family: 'DM Sans', sans-serif; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { background: rgba(201,168,76,0.08); border-color: rgba(201,168,76,0.3); color: var(--text); }
+  .quiz-opt.correct { background: rgba(60,180,100,0.15); border-color: rgba(60,180,100,0.4); color: #7dffc0; }
+  .quiz-opt.wrong { background: rgba(220,60,60,0.15); border-color: rgba(220,60,60,0.35); color: #ff9999; }
+  .quiz-opt.selected { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.4); color: var(--gold2); }
+
+  /* ─── MISC ─── */
+  .mt-1 { margin-top: 0.5rem; }
+  .mt-2 { margin-top: 1rem; }
+  .mt-3 { margin-top: 1.5rem; }
+  .mb-1 { margin-bottom: 0.5rem; }
+  .mb-2 { margin-bottom: 1rem; }
+  .center { text-align: center; }
+  .flex-center { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .hidden { display: none !important; }
+  .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.15); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 500px) {
+    .card { padding: 1.75rem 1.25rem; }
+    .dash-nav { gap: 0.25rem; }
+    .nav-tab { padding: 0.35rem 0.6rem; font-size: 0.72rem; }
+    .test-modes { grid-template-columns: 1fr 1fr; }
+    .stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="nebula"></div>
+
+<!-- ═══════════════════════════════
+     LANDING PAGE
+     ═══════════════════════════════ -->
+<div id="page-landing" class="page active">
+  <div class="landing-badge"><span class="dot"></span> YOUR JOURNEY BEGINS</div>
+
+  <h1 class="display lg landing-title">
+    Everyone has a dream,<br>
+    <span class="gold-text italic">Let's understand yours</span>
+  </h1>
+
+  <p class="body-text landing-sub">
+    Discover your personalized learning path, connect with fellow dreamers, and turn your aspirations into achievements.
+  </p>
+
+  <div class="landing-btns">
+    <button class="btn btn-primary" onclick="goTo('page-about')">✨ Start My Journey</button>
+    <button class="btn btn-ghost" onclick="showAuthMode('login')">Sign In</button>
+  </div>
+
+  <div class="stats">
+    <div><div class="stat-num gold-text">10K+</div><div class="stat-label">Dreamers</div></div>
+    <div><div class="stat-num gold-text">500+</div><div class="stat-label">Learning Paths</div></div>
+    <div><div class="stat-num gold-text">98%</div><div class="stat-label">Satisfaction</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     ABOUT YOU
+     ═══════════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Step 1 of 7</span><span>About You</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:14%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;">👋</div>
+      <h2 class="display sm">Tell us about you</h2>
+      <p class="body-text mt-1">We'll personalize your entire experience</p>
+    </div>
+    <div id="err-about" class="alert"></div>
+    <div class="mb-2">
+      <label class="label mb-1" style="display:block">Your name</label>
+      <input type="text" id="inp-name" placeholder="e.g. Alex, Priya, Marcus..." />
+    </div>
+    <div class="mb-2">
+      <label class="label" style="display:block; margin-bottom:0.5rem">Your age: <span id="age-display" style="color:var(--gold2);font-size:1rem;font-weight:700">22</span></label>
+      <input type="range" id="inp-age" min="10" max="80" value="22" oninput="document.getElementById('age-display').textContent=this.value" />
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted2);margin-top:0.4rem"><span>10</span><span>45</span><span>80</span></div>
+    </div>
+    <div class="info-box mb-2" id="age-hint">⚡ Prime time to explore and build!</div>
+    <button class="btn btn-primary" onclick="submitAbout()">Continue →</button>
+    <button class="btn btn-ghost mt-1" onclick="goTo('page-landing')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     DREAM
+     ═══════════════════════════════ -->
+<div id="page-dream" class="page">
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Step 2 of 7</span><span>Your Dream</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:28%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;">🌠</div>
+      <h2 class="display sm" id="dream-heading">What is your dream?</h2>
+      <p class="body-text mt-1">Don't hold back — dream big</p>
+    </div>
+    <div id="err-dream" class="alert"></div>
+    <textarea id="inp-dream" rows="4" placeholder="e.g. I want to become a machine learning engineer and build AI that helps millions of people..."></textarea>
+    <div class="tags-wrap mt-1 mb-2">
+      <span class="tag" onclick="setDreamExample(this)">Software Engineer</span>
+      <span class="tag" onclick="setDreamExample(this)">Start my own business</span>
+      <span class="tag" onclick="setDreamExample(this)">Become a doctor</span>
+      <span class="tag" onclick="setDreamExample(this)">Professional musician</span>
+      <span class="tag" onclick="setDreamExample(this)">Travel the world</span>
+      <span class="tag" onclick="setDreamExample(this)">Write a novel</span>
+    </div>
+    <button class="btn btn-primary" onclick="submitDream()">Continue →</button>
+    <button class="btn btn-ghost mt-1" onclick="goTo('page-about')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     STATUS
+     ═══════════════════════════════ -->
+<div id="page-status" class="page">
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Step 3 of 7</span><span>Dream Status</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:42%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <h2 class="display sm">Your Dream Status</h2>
+      <p class="body-text mt-1">Where are you in your journey?</p>
+    </div>
+    <div id="err-status" class="alert"></div>
+    <div class="options-grid" id="status-options">
+      <button class="option-chip" data-val="achieved" onclick="selectSingle('status-options',this)"><span class="chip-icon">🏆</span><div class="chip-body"><div class="chip-title">I achieved it</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="working" onclick="selectSingle('status-options',this)"><span class="chip-icon">⚡</span><div class="chip-body"><div class="chip-title">I am working on it</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="changed" onclick="selectSingle('status-options',this)"><span class="chip-icon">🔄</span><div class="chip-body"><div class="chip-title">I changed my dream</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="couldnt" onclick="selectSingle('status-options',this)"><span class="chip-icon">🌧️</span><div class="chip-body"><div class="chip-title">I couldn't achieve it</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="confused" onclick="selectSingle('status-options',this)"><span class="chip-icon">🌀</span><div class="chip-body"><div class="chip-title">I'm confused</div></div><span class="check">✓</span></button>
+    </div>
+    <div id="status-details-wrap" class="hidden mt-2">
+      <p class="label mb-1">What applies to you?</p>
+      <div class="tags-wrap" id="status-detail-tags"></div>
+    </div>
+    <textarea id="inp-status-extra" class="mt-2" rows="2" placeholder="Anything else to share? (optional)"></textarea>
+    <button class="btn btn-primary mt-2" onclick="submitStatus()">Continue →</button>
+    <button class="btn btn-ghost mt-1" onclick="goTo('page-dream')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     LEARNING STYLE
+     ═══════════════════════════════ -->
+<div id="page-learning" class="page">
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Step 4 of 7</span><span>Learning Style</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:56%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;">🧠</div>
+      <h2 class="display sm">How do you learn best?</h2>
+      <p class="body-text mt-1">Select all that apply</p>
+    </div>
+    <div id="err-learning" class="alert"></div>
+    <div class="options-grid" id="learning-options">
+      <button class="option-chip" data-val="video" onclick="selectMulti('learning-options',this)"><span class="chip-icon">📺</span><div class="chip-body"><div class="chip-title">Watching Videos</div><div class="chip-sub">YouTube, tutorials, demos</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="reading" onclick="selectMulti('learning-options',this)"><span class="chip-icon">📚</span><div class="chip-body"><div class="chip-title">Reading</div><div class="chip-sub">Articles, books, docs</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="handson" onclick="selectMulti('learning-options',this)"><span class="chip-icon">🛠️</span><div class="chip-body"><div class="chip-title">Hands-on Practice</div><div class="chip-sub">Projects, exercises</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="mentorship" onclick="selectMulti('learning-options',this)"><span class="chip-icon">🎯</span><div class="chip-body"><div class="chip-title">Guided Mentorship</div><div class="chip-sub">1-on-1 coaching</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="peers" onclick="selectMulti('learning-options',this)"><span class="chip-icon">👥</span><div class="chip-body"><div class="chip-title">Learning with Peers</div><div class="chip-sub">Study groups, collaboration</div></div><span class="check">✓</span></button>
+    </div>
+    <textarea id="inp-learning-extra" class="mt-2" rows="2" placeholder="Other learning preferences? (optional)"></textarea>
+    <button class="btn btn-primary mt-2" onclick="submitLearning()">Continue →</button>
+    <button class="btn btn-ghost mt-1" onclick="goTo('page-status')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SUPPORT
+     ═══════════════════════════════ -->
+<div id="page-support" class="page">
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Step 5 of 7</span><span>Support Needed</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:70%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;">🤲</div>
+      <h2 class="display sm">What support do you need?</h2>
+      <p class="body-text mt-1">We'll build it into your journey</p>
+    </div>
+    <div id="err-support" class="alert"></div>
+    <div class="options-grid" id="support-options">
+      <button class="option-chip" data-val="roadmap" onclick="selectMulti('support-options',this)"><span class="chip-icon">🗺️</span><div class="chip-body"><div class="chip-title">Clear Roadmap</div><div class="chip-sub">Step-by-step plan</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="tasks" onclick="selectMulti('support-options',this)"><span class="chip-icon">✅</span><div class="chip-body"><div class="chip-title">Daily Tasks</div><div class="chip-sub">Small actionable steps</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="mentor" onclick="selectMulti('support-options',this)"><span class="chip-icon">🧑‍🏫</span><div class="chip-body"><div class="chip-title">Mentor Guidance</div><div class="chip-sub">Expert review</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="community" onclick="selectMulti('support-options',this)"><span class="chip-icon">🤝</span><div class="chip-body"><div class="chip-title">Community</div><div class="chip-sub">Connect with others</div></div><span class="check">✓</span></button>
+      <button class="option-chip" data-val="motivation" onclick="selectMulti('support-options',this)"><span class="chip-icon">🔥</span><div class="chip-body"><div class="chip-title">Motivation</div><div class="chip-sub">Stay inspired & on track</div></div><span class="check">✓</span></button>
+    </div>
+    <textarea id="inp-support-extra" class="mt-2" rows="2" placeholder="Specific support you're looking for? (optional)"></textarea>
+    <button class="btn btn-primary mt-2" onclick="submitSupport()">Continue →</button>
+    <button class="btn btn-ghost mt-1" onclick="goTo('page-learning')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     WORK STATUS
+     ═══════════════════════════════ -->
+<div id="page-work" class="page">
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Step 6 of 7</span><span>Work Status</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:84%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;">💼</div>
+      <h2 class="display sm">Are you currently working?</h2>
+      <p class="body-text mt-1">Helps us understand your available time</p>
+    </div>
+    <div id="err-work" class="alert"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem" class="mb-2">
+      <button class="option-chip" style="flex-direction:column;align-items:center;gap:0.5rem;padding:1.25rem 0.75rem" id="work-yes" onclick="setWork(true)">
+        <span style="font-size:1.8rem">💼</span>
+        <span style="font-weight:600;font-size:0.85rem">Yes, working</span>
+      </button>
+      <button class="option-chip" style="flex-direction:column;align-items:center;gap:0.5rem;padding:1.25rem 0.75rem" id="work-no" onclick="setWork(false)">
+        <span style="font-size:1.8rem">📖</span>
+        <span style="font-weight:600;font-size:0.85rem">Not currently</span>
+      </button>
+    </div>
+    <div id="work-details-wrap" class="hidden">
+      <label class="label mb-1" style="display:block" id="work-details-label">What are you currently doing?</label>
+      <input type="text" id="inp-work-details" placeholder="e.g. Studying, Job searching, Freelancing..." />
+    </div>
+    <div class="info-box mt-2" id="journey-preview">
+      <div class="info-row"><span class="info-dot">✓</span><span id="preview-name">Loading...</span></div>
+      <div class="info-row"><span class="info-dot">✓</span><span id="preview-dream">Loading...</span></div>
+      <div class="info-row"><span class="info-dot">✓</span><span id="preview-learning">Loading...</span></div>
+    </div>
+    <button class="btn btn-primary mt-2" onclick="submitWork()">Create Account →</button>
+    <button class="btn btn-ghost mt-1" onclick="goTo('page-support')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     AUTH
+     ═══════════════════════════════ -->
+<div id="page-auth" class="page">
+  <div class="progress-bar-wrap" id="auth-progress-wrap">
+    <div class="progress-label"><span>Step 7 of 7</span><span>Create Account</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+  </div>
+  <div class="card">
+    <div class="center mb-2">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;" id="auth-icon">🚀</div>
+      <h2 class="display sm" id="auth-title">Almost there!</h2>
+      <p class="body-text mt-1" id="auth-sub">Save your journey and start learning</p>
+    </div>
+    <div id="err-auth" class="alert"></div>
+    <div class="mb-2">
+      <label class="label mb-1" style="display:block">Email address</label>
+      <input type="email" id="inp-email" placeholder="you@example.com" />
+    </div>
+    <div class="mb-2">
+      <label class="label mb-1" style="display:block">Password</label>
+      <div style="position:relative">
+        <input type="password" id="inp-password" placeholder="Min. 6 characters" />
+        <button onclick="togglePw()" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.9rem" id="pw-toggle">👁️</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="auth-submit-btn" onclick="submitAuth()">
+      <span id="auth-btn-text">✨ Start My Journey</span>
+      <span id="auth-spinner" class="spinner hidden"></span>
+    </button>
+    <div class="divider"><span>or</span></div>
+    <button class="btn btn-ghost" onclick="toggleAuthMode()">
+      <span id="auth-toggle-text">Already have an account? Sign in</span>
+    </button>
+    <div id="journey-preview-auth" class="info-box mt-2">
+      <p class="label mb-1">Your profile includes:</p>
+      <div class="tags-wrap" id="auth-tags"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     DASHBOARD
+     ═══════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <header class="dash-header">
+    <div class="dash-logo">
+      <div class="dash-logo-icon">🌠</div>
+      <span class="dash-logo-text">Dream Learner</span>
+    </div>
+    <nav class="dash-nav">
+      <button class="nav-tab active" onclick="showDashTab('overview',this)">Overview</button>
+      <button class="nav-tab" onclick="showDashTab('learn',this)">Learn</button>
+      <button class="nav-tab" onclick="showDashTab('community',this)">Community</button>
+      <button class="nav-tab" onclick="showDashTab('capsules',this)">Capsules</button>
+      <button class="nav-tab" onclick="logout()" style="color:var(--muted2)">Sign out</button>
+    </nav>
+  </header>
+
+  <div class="dash-body">
+    <!-- WELCOME -->
+    <div class="dash-welcome">
+      <h1>Welcome back, <span class="gold-text" id="dash-name">—</span> ✨</h1>
+      <p id="dash-dream-sub">Your dream journey continues today.</p>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview">
+      <div class="dash-grid">
+
+        <!-- Journey Snapshot -->
+        <div class="dash-card">
+          <div class="dash-card-label">Journey Snapshot</div>
+          <div class="info-box" style="background:transparent;border:none;padding:0">
+            <div class="info-row"><span class="info-dot">🎯</span><span style="font-size:0.82rem;color:var(--muted)" id="snap-dream">—</span></div>
+            <div class="info-row mt-1"><span class="info-dot">📊</span><span class="pill pill-sky" id="snap-status">—</span></div>
+            <div class="info-row mt-1"><span class="info-dot">🧠</span><div class="tags-wrap" style="margin-top:0" id="snap-learning"></div></div>
+          </div>
+        </div>
+
+        <!-- Daily Task -->
+        <div class="dash-card">
+          <div class="dash-card-label">🎯 AI Daily Task</div>
+          <div class="task-card" id="daily-task-text">Loading your task...</div>
+          <button class="btn btn-ghost btn-sm" onclick="refreshTask()">🔄 New task</button>
+        </div>
+
+        <!-- Learning Scores -->
+        <div class="dash-card">
+          <div class="dash-card-label">🧠 Learning Style Scores</div>
+          <div id="scores-empty" class="body-text" style="font-size:0.82rem">
+            Take the learning style test to discover how you learn best!
+            <button class="btn btn-primary mt-2 btn-sm" onclick="showDashTab('learn', document.querySelector('.nav-tab:nth-child(2)'))">Take Test →</button>
+          </div>
+          <div id="scores-filled" class="score-bar-wrap hidden">
+            <div class="score-row"><span class="score-name">Visual</span><div class="score-track"><div class="score-fill" id="score-visual" style="width:0%"></div></div><span class="score-val" id="sv-val">0/15</span></div>
+            <div class="score-row"><span class="score-name">Audio</span><div class="score-track"><div class="score-fill" id="score-audio" style="width:0%"></div></div><span class="score-val" id="sa-val">0/15</span></div>
+            <div class="score-row"><span class="score-name">Text</span><div class="score-track"><div class="score-fill" id="score-text" style="width:0%"></div></div><span class="score-val" id="st-val">0/15</span></div>
+            <div class="score-row"><span class="score-name">Interactive</span><div class="score-track"><div class="score-fill" id="score-interactive" style="width:0%"></div></div><span class="score-val" id="si-val">0/15</span></div>
+            <p class="body-text mt-1" id="best-style-label" style="font-size:0.78rem;color:var(--gold2)"></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LEARN TAB -->
+    <div id="tab-learn" class="hidden">
+      <div class="dash-card-label mb-2">🧪 Learning Style Test</div>
+      <div class="test-modes mb-3" id="test-modes-grid">
+        <div class="test-mode-card" id="tmode-visual" onclick="startTest('visual')">
+          <div class="test-mode-icon">👁️</div>
+          <div class="test-mode-label">Visual</div>
+          <div class="test-mode-score" id="tscore-visual"></div>
+        </div>
+        <div class="test-mode-card" id="tmode-audio" onclick="startTest('audio')">
+          <div class="test-mode-icon">🎧</div>
+          <div class="test-mode-label">Audio</div>
+          <div class="test-mode-score" id="tscore-audio"></div>
+        </div>
+        <div class="test-mode-card" id="tmode-text" onclick="startTest('text')">
+          <div class="test-mode-icon">📖</div>
+          <div class="test-mode-label">Text</div>
+          <div class="test-mode-score" id="tscore-text"></div>
+        </div>
+        <div class="test-mode-card" id="tmode-interactive" onclick="startTest('interactive')">
+          <div class="test-mode-icon">🎮</div>
+          <div class="test-mode-label">Interactive</div>
+          <div class="test-mode-score" id="tscore-interactive"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Panel -->
+      <div id="quiz-panel" class="hidden">
+        <div class="dash-card">
+          <div class="dash-card-label" id="quiz-mode-label">VISUAL TEST</div>
+          <div id="quiz-level-label" style="font-size:0.78rem;color:var(--muted2);margin-bottom:1rem"></div>
+          <div class="quiz-q" id="quiz-question"></div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div id="quiz-feedback" class="hidden mt-2" style="font-size:0.82rem;color:var(--muted)"></div>
+          <button id="quiz-next-btn" class="btn btn-primary mt-2 hidden" onclick="quizNext()">Next →</button>
+        </div>
+      </div>
+
+      <!-- All done -->
+      <div id="test-done-panel" class="hidden">
+        <div class="dash-card center">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem">🎉</div>
+          <h2 class="display sm">All tests completed!</h2>
+          <p class="body-text mt-1 mb-2" id="test-done-msg">Your results have been saved.</p>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('test-done-panel').classList.add('hidden');updateScoreDisplay()">View Results →</button>
+        </div>
+      </div>
+
+      <div class="dash-grid mt-2">
+        <div class="dash-card">
+          <div class="dash-card-label">🗺️ Personalized Path</div>
+          <p class="body-text" style="font-size:0.82rem">A custom roadmap based on your dream, learning style, and current status.</p>
+          <button class="btn btn-primary btn-sm mt-2">View Roadmap →</button>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-label">🔍 Skill Explorer</div>
+          <p class="body-text" style="font-size:0.82rem">Discover the key skills needed to achieve your dream. Browse by category.</p>
+          <button class="btn btn-primary btn-sm mt-2">Explore Skills →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY TAB -->
+    <div id="tab-community" class="hidden">
+      <div class="dash-card-label mb-2">🌍 Dreamers Like You</div>
+      <div class="community-grid" id="community-grid"></div>
+    </div>
+
+    <!-- CAPSULES TAB -->
+    <div id="tab-capsules" class="hidden">
+      <div class="dash-card-label mb-2">📺 Daily Learning Capsule</div>
+      <div class="capsule-grid" id="capsule-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI CHAT BUTTON -->
+<button id="ai-btn" onclick="toggleAI()">🤖</button>
+
+<!-- AI MODAL -->
+<div id="ai-modal">
+  <div class="ai-header">
+    <div class="ai-avatar">🧠</div>
+    <div class="ai-header-info">
+      <p>Dream AI Mentor</p>
+      <span>Online</span>
+    </div>
+  </div>
+  <div class="ai-messages" id="ai-messages">
+    <div class="msg msg-ai">Hi! I'm your Dream Learner AI mentor 🌟 Ask me anything about your journey, learning, or motivation!</div>
+  </div>
+  <div class="ai-input-wrap">
+    <input type="text" id="ai-input" placeholder="Ask your mentor..." onkeydown="if(event.key==='Enter')sendAI()" />
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// STARS CANVAS
+// ════════════════════════════════════════════
+(function(){
+  const c = document.getElementById('stars-canvas');
+  const ctx = c.getContext('2d');
+  let stars = [];
+
+  function resize(){
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+  }
+
+  function init(){
+    resize();
+    stars = Array.from({length:120},()=>({
+      x: Math.random()*c.width,
+      y: Math.random()*c.height,
+      r: Math.random()*1.5+0.3,
+      o: Math.random()*0.6+0.1,
+      speed: Math.random()*0.003+0.001,
+      phase: Math.random()*Math.PI*2
+    }));
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const t = Date.now()/1000;
+    stars.forEach(s=>{
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${s.o*(0.5+0.5*Math.sin(t*s.speed*100+s.phase))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', ()=>{resize();init();});
+  init(); draw();
+})();
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let state = {
+  name:'', age:22, dream:'', status:'', statusDetails:[], statusExtra:'',
+  learning:[], learningExtra:'', support:[], supportExtra:'',
+  working:null, workDetails:'',
+  email:'', password:'',
+  learningScores:{visual:0,audio:0,text:0,interactive:0},
+  following:[], followers:[], isPublic:true,
+  authMode:'signup'
+};
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function goTo(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════
+// AGE HINT
+// ════════════════════════════════════════════
+document.getElementById('inp-age').addEventListener('input', function(){
+  const a = +this.value;
+  const hints = {
+    10:a<18, 18:a<25, 25:a<35, 35:a<50, 50:true
+  };
+  const msgs = [
+    '🌱 Young dreamer — the world is wide open!',
+    '⚡ Prime time to explore and build!',
+    '🚀 Perfect age to accelerate your growth!',
+    '🏆 Experience meets ambition — unstoppable!',
+    '🌟 Wisdom and passion — a powerful combination!'
+  ];
+  let idx = a<18?0:a<25?1:a<35?2:a<50?3:4;
+  document.getElementById('age-hint').textContent = msgs[idx];
+});
+
+// ════════════════════════════════════════════
+// OPTION HELPERS
+// ════════════════════════════════════════════
+function selectSingle(gridId, el){
+  document.querySelectorAll(`#${gridId} .option-chip`).forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  if(gridId==='status-options') showStatusDetails(el.dataset.val);
+}
+
+function selectMulti(gridId, el){
+  el.classList.toggle('selected');
+}
+
+function getSelected(gridId){
+  return [...document.querySelectorAll(`#${gridId} .option-chip.selected`)].map(c=>c.dataset.val);
+}
+
+function setDreamExample(el){
+  document.getElementById('inp-dream').value = el.textContent;
+}
+
+// ════════════════════════════════════════════
+// STATUS DETAILS
+// ════════════════════════════════════════════
+const statusDetailMap = {
+  achieved: ['It felt amazing','Years of effort','Great support','Learned so much'],
+  working:  ['Steady progress','Facing obstacles','Just starting','Almost there!'],
+  changed:  ['Grew as a person','Found better path','Life changed','New passion'],
+  couldnt:  ['Lack of resources','External circumstances','Lost motivation','Time constraints'],
+  confused: ["Don't know where to start",'Too many options','No guidance','Fear of failure']
+};
+
+function showStatusDetails(val){
+  const wrap = document.getElementById('status-details-wrap');
+  const tags = document.getElementById('status-detail-tags');
+  wrap.classList.remove('hidden');
+  tags.innerHTML = '';
+  (statusDetailMap[val]||[]).forEach(d=>{
+    const t = document.createElement('span');
+    t.className='tag'; t.textContent=d;
+    t.onclick=()=>t.classList.toggle('selected');
+    tags.appendChild(t);
+  });
+}
+
+// ════════════════════════════════════════════
+// WORK TOGGLE
+// ════════════════════════════════════════════
+function setWork(isWorking){
+  state.working = isWorking;
+  document.getElementById('work-yes').classList.toggle('selected', isWorking);
+  document.getElementById('work-no').classList.toggle('selected', !isWorking);
+  const wrap = document.getElementById('work-details-wrap');
+  const lbl = document.getElementById('work-details-label');
+  wrap.classList.remove('hidden');
+  lbl.textContent = isWorking ? 'What do you do? (optional)' : 'What are you currently doing?';
+}
+
+function updateWorkPreview(){
+  document.getElementById('preview-name').textContent = `${state.name}, age ${state.age}`;
+  const d = state.dream||'(no dream set)';
+  document.getElementById('preview-dream').textContent = 'Dream: ' + (d.length>50?d.slice(0,50)+'…':d);
+  document.getElementById('preview-learning').textContent = 'Learning: ' + (state.learning.join(', ')||'(none)');
+}
+
+// ════════════════════════════════════════════
+// FORM SUBMISSIONS
+// ════════════════════════════════════════════
+function showErr(id, msg){ const el=document.getElementById(id); el.textContent=msg; el.className='alert error'; }
+function clearErr(id){ const el=document.getElementById(id); el.className='alert'; }
+
+function submitAbout(){
+  const name = document.getElementById('inp-name').value.trim();
+  if(!name){ showErr('err-about','Please tell us your name'); return; }
+  clearErr('err-about');
+  state.name = name;
+  state.age = +document.getElementById('inp-age').value;
+  document.getElementById('dream-heading').textContent = `${state.name}, what's your dream?`;
+  goTo('page-dream');
+}
+
+function submitDream(){
+  const d = document.getElementById('inp-dream').value.trim();
+  if(!d){ showErr('err-dream','Please share your dream with us'); return; }
+  clearErr('err-dream');
+  state.dream = d;
+  goTo('page-status');
+}
+
+function submitStatus(){
+  const sel = document.querySelector('#status-options .option-chip.selected');
+  if(!sel){ showErr('err-status','Please select your dream status'); return; }
+  clearErr('err-status');
+  state.status = sel.dataset.val;
+  state.statusDetails = [...document.querySelectorAll('#status-detail-tags .tag.selected')].map(t=>t.textContent);
+  state.statusExtra = document.getElementById('inp-status-extra').value;
+  goTo('page-learning');
+}
+
+function submitLearning(){
+  const sel = getSelected('learning-options');
+  if(!sel.length){ showErr('err-learning','Please select at least one learning style'); return; }
+  clearErr('err-learning');
+  state.learning = sel;
+  state.learningExtra = document.getElementById('inp-learning-extra').value;
+  goTo('page-support');
+}
+
+function submitSupport(){
+  const sel = getSelected('support-options');
+  if(!sel.length){ showErr('err-support','Please select at least one support type'); return; }
+  clearErr('err-support');
+  state.support = sel;
+  state.supportExtra = document.getElementById('inp-support-extra').value;
+  updateWorkPreview();
+  goTo('page-work');
+}
+
+function submitWork(){
+  if(state.working===null){ showErr('err-work','Please select your work status'); return; }
+  const det = document.getElementById('inp-work-details').value.trim();
+  if(!state.working && !det){ showErr('err-work','Please tell us what you are currently doing'); return; }
+  clearErr('err-work');
+  state.workDetails = det;
+  prepareAuth();
+  goTo('page-auth');
+}
+
+function prepareAuth(){
+  const tags = document.getElementById('auth-tags');
+  tags.innerHTML = '';
+  [state.name, `Age ${state.age}`, ...state.learning, ...state.support].forEach(t=>{
+    const el=document.createElement('span');
+    el.className='tag selected'; el.textContent=t; el.style.cursor='default';
+    tags.appendChild(el);
+  });
+}
+
+// ════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════
+let authMode = 'signup';
+
+function showAuthMode(mode){
+  authMode = mode;
+  document.getElementById('auth-icon').textContent = mode==='signup'?'🚀':'👋';
+  document.getElementById('auth-title').textContent = mode==='signup'?'Create Account':'Welcome Back';
+  document.getElementById('auth-sub').textContent = mode==='signup'?'Join thousands of dreamers':'Continue your dream journey';
+  document.getElementById('auth-btn-text').textContent = mode==='signup'?'✨ Start My Journey':'→ Enter Dashboard';
+  document.getElementById('auth-toggle-text').textContent = mode==='signup'?'Already have an account? Sign in':"Don't have an account? Sign up";
+  document.getElementById('journey-preview-auth').style.display = mode==='signup'?'block':'none';
+  document.getElementById('auth-progress-wrap').style.display = mode==='signup'?'block':'none';
+  goTo('page-auth');
+}
+
+function toggleAuthMode(){
+  authMode = authMode==='signup'?'login':'signup';
+  showAuthMode(authMode);
+}
+
+function togglePw(){
+  const inp = document.getElementById('inp-password');
+  inp.type = inp.type==='password'?'text':'password';
+}
+
+// ── API BASE URL — change if you deploy the backend ──
+const API = 'http://localhost:5000/api';
+
+async function apiCall(path, method='GET', body=null, token=null){
+  const opts = {
+    method,
+    headers: { 'Content-Type':'application/json', ...(token?{Authorization:'Bearer '+token}:{}) }
+  };
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(API+path, opts);
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error||'Request failed');
+  return data;
+}
+
+async function submitAuth(){
+  const email = document.getElementById('inp-email').value.trim();
+  const pw = document.getElementById('inp-password').value;
+  if(!email||!pw){ showErr('err-auth','Please fill in all fields'); return; }
+  if(pw.length<6){ showErr('err-auth','Password must be at least 6 characters'); return; }
+  clearErr('err-auth');
+
+  document.getElementById('auth-btn-text').textContent = authMode==='signup'?'Creating account...':'Signing in...';
+  document.getElementById('auth-spinner').classList.remove('hidden');
+  document.getElementById('auth-submit-btn').disabled = true;
+
+  try {
+    let data;
+    if(authMode==='signup'){
+      // Send full journey + credentials in one request
+      data = await apiCall('/signup','POST',{ ...state, email, password:pw });
+    } else {
+      data = await apiCall('/login','POST',{ email, password:pw });
+    }
+    // Store JWT + user locally
+    localStorage.setItem('dl_token', data.token);
+    localStorage.setItem('dl_current', JSON.stringify(data.user));
+    localStorage.setItem('dl_logged','true');
+    Object.assign(state, data.user);
+    resetAuthBtn();
+    loadDashboard();
+  } catch(err){
+    showErr('err-auth', err.message || 'Something went wrong. Is the server running?');
+    resetAuthBtn();
+  }
+}
+
+function resetAuthBtn(){
+  document.getElementById('auth-btn-text').textContent = authMode==='signup'?'✨ Start My Journey':'→ Enter Dashboard';
+  document.getElementById('auth-spinner').classList.add('hidden');
+  document.getElementById('auth-submit-btn').disabled = false;
+}
+
+function logout(){
+  localStorage.removeItem('dl_logged');
+  localStorage.removeItem('dl_current');
+  localStorage.removeItem('dl_token');
+  document.getElementById('ai-btn').classList.remove('visible');
+  goTo('page-landing');
+}
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+const DAILY_TASKS = [
+  'Spend 30 minutes reading about your dream field today.',
+  'Watch one tutorial video related to your goal.',
+  'Write down 3 things you learned this week.',
+  'Reach out to one person in your industry.',
+  'Practice one core skill for 45 minutes.',
+  'Identify one obstacle and write a plan to overcome it.',
+  'Review your goals and update your progress notes.',
+];
+
+function loadDashboard(){
+  const u = JSON.parse(localStorage.getItem('dl_current')||'{}');
+  Object.assign(state, u);
+
+  document.getElementById('dash-name').textContent = state.name||state.email.split('@')[0]||'Dreamer';
+  document.getElementById('dash-dream-sub').textContent = state.dream
+    ? `Chasing your dream: "${state.dream.slice(0,80)}${state.dream.length>80?'…':''}"`
+    : 'Your learning journey continues today.';
+
+  // Snapshot
+  document.getElementById('snap-dream').textContent = (state.dream||'—').slice(0,70)+(state.dream&&state.dream.length>70?'…':'');
+  const statusLabels = {achieved:'🏆 Achieved',working:'⚡ In Progress',changed:'🔄 Evolved',couldnt:'🌧️ Paused',confused:'🌀 Exploring'};
+  document.getElementById('snap-status').textContent = statusLabels[state.status]||'—';
+  const snapL = document.getElementById('snap-learning');
+  snapL.innerHTML = '';
+  (state.learning||[]).forEach(l=>{ const s=document.createElement('span');s.className='tag selected';s.style.cursor='default';s.textContent=l;snapL.appendChild(s); });
+
+  // Daily task
+  document.getElementById('daily-task-text').textContent = DAILY_TASKS[new Date().getDay()%DAILY_TASKS.length];
+
+  // Scores
+  updateScoreDisplay();
+
+  // Community
+  buildCommunity();
+
+  // Capsules
+  buildCapsules();
+
+  // Test mode indicators
+  updateTestModes();
+
+  document.getElementById('ai-btn').classList.add('visible');
+  goTo('page-dashboard');
+}
+
+function refreshTask(){
+  const tasks = DAILY_TASKS;
+  const cur = document.getElementById('daily-task-text').textContent;
+  let next; do { next=tasks[Math.floor(Math.random()*tasks.length)]; } while(next===cur);
+  document.getElementById('daily-task-text').textContent = next;
+}
+
+function updateScoreDisplay(){
+  const s = state.learningScores||{visual:0,audio:0,text:0,interactive:0};
+  const total = Object.values(s).reduce((a,b)=>a+b,0);
+  if(total===0){
+    document.getElementById('scores-empty').classList.remove('hidden');
+    document.getElementById('scores-filled').classList.add('hidden');
+    return;
+  }
+  document.getElementById('scores-empty').classList.add('hidden');
+  document.getElementById('scores-filled').classList.remove('hidden');
+  ['visual','audio','text','interactive'].forEach(k=>{
+    const pct = (s[k]/15)*100;
+    document.getElementById('score-'+k).style.width = pct+'%';
+    document.getElementById('s'+k[0]+(k==='interactive'?'i':'')+'_val'||'s'+k[0]+'-val');
+  });
+  document.getElementById('sv-val').textContent = s.visual+'/15';
+  document.getElementById('sa-val').textContent = s.audio+'/15';
+  document.getElementById('st-val').textContent = s.text+'/15';
+  document.getElementById('si-val').textContent = s.interactive+'/15';
+  const best = Object.entries(s).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('best-style-label').textContent = `🏆 Best: ${best[0]} learner (${best[1]}/15)`;
+}
+
+// ════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════
+function showDashTab(name, btn){
+  ['overview','learn','community','capsules'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden', t!==name);
+  });
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════
+// COMMUNITY
+// ════════════════════════════════════════════
+const COMMUNITY_DREAMERS = [
+  {name:'Aria Chen',dream:'Become an AI researcher and develop systems that understand human emotion',status:'working'},
+  {name:'Marcus Lee',dream:'Launch a sustainable fashion startup that competes with fast fashion',status:'working'},
+  {name:'Priya Nair',dream:'Publish a novel that becomes a global bestseller',status:'confused'},
+  {name:'Jake Torres',dream:'Become a professional game developer and create indie games',status:'achieved'},
+  {name:'Lena Müller',dream:'Travel the world as a documentary filmmaker',status:'working'},
+  {name:'Raj Patel',dream:'Build a healthcare app that reaches underserved communities',status:'working'},
+];
+
+function buildCommunity(){
+  const grid = document.getElementById('community-grid');
+  grid.innerHTML='';
+  COMMUNITY_DREAMERS.forEach((u,i)=>{
+    const isFollowing = (state.following||[]).includes(u.name);
+    const div = document.createElement('div');
+    div.className='community-card';
+    div.innerHTML=`
+      <div class="cc-avatar">${u.name[0]}</div>
+      <div class="cc-name">${u.name}</div>
+      <div class="cc-dream">${u.dream}</div>
+      <button class="cc-follow ${isFollowing?'unfollow':'follow'}" id="follow-btn-${i}" onclick="toggleFollow('${u.name}',${i})">
+        ${isFollowing?'Following ✓':'Follow'}
+      </button>`;
+    grid.appendChild(div);
+  });
+}
+
+async function toggleFollow(name, idx){
+  if(!state.following) state.following=[];
+  const fi = state.following.indexOf(name);
+  if(fi>-1) state.following.splice(fi,1);
+  else state.following.push(name);
+  // Persist to MongoDB
+  const token = localStorage.getItem('dl_token');
+  if(token){
+    try{ await apiCall('/following','PATCH',{ following: state.following }, token); } catch(e){ console.warn('Follow sync failed',e); }
+  }
+  localStorage.setItem('dl_current',JSON.stringify({...state}));
+  const btn = document.getElementById(`follow-btn-${idx}`);
+  const following = state.following.includes(name);
+  btn.textContent = following?'Following ✓':'Follow';
+  btn.className='cc-follow '+(following?'unfollow':'follow');
+}
+
+// ════════════════════════════════════════════
+// CAPSULES
+// ════════════════════════════════════════════
+const CAPSULES = [
+  {emoji:'🚀',title:`Master the Fundamentals of Your Dream Field`,dur:'12:34',prog:0},
+  {emoji:'💡',title:`Deep Dive: Advanced Strategies for 2024`,dur:'22:10',prog:30},
+  {emoji:'🏆',title:`How Experts Actually Think About Their Goals`,dur:'18:05',prog:70},
+  {emoji:'📊',title:`Data-Driven Approach to Personal Growth`,dur:'15:42',prog:10},
+  {emoji:'🌱',title:`Starting From Zero: A Beginner's Roadmap`,dur:'09:18',prog:0},
+  {emoji:'🔥',title:`The Consistency Framework That Changes Everything`,dur:'11:55',prog:55},
+];
+
+function buildCapsules(){
+  const grid = document.getElementById('capsule-grid');
+  grid.innerHTML='';
+  CAPSULES.forEach(c=>{
+    const div=document.createElement('div');
+    div.className='capsule-card';
+    div.innerHTML=`
+      <div class="capsule-thumb">${c.emoji}<span class="capsule-dur">${c.dur}</span></div>
+      <div class="capsule-body">
+        <div class="capsule-title">${c.title}</div>
+        <div class="capsule-prog"><div class="capsule-prog-fill" style="width:${c.prog}%"></div></div>
+        <div style="font-size:0.68rem;color:var(--muted2);margin-top:0.3rem">${c.prog}% watched</div>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+// ════════════════════════════════════════════
+// LEARNING STYLE TEST
+// ════════════════════════════════════════════
+const TEST_QUESTIONS = {
+  visual:[
+    {q:'What is a key benefit of visual learning?',opts:['Faster reading','Better spatial memory','Improved listening','More writing'],a:1},
+    {q:'Which tool is best for visual learners?',opts:['Podcasts','Mind maps','Flashcards','Lectures'],a:1},
+    {q:'Visual learners prefer to:',opts:['Listen carefully','See diagrams','Read aloud','Write notes'],a:1},
+    {q:'Infographics help by:',opts:['Adding color','Simplifying complex data visually','Increasing word count','Removing detail'],a:1},
+    {q:'Best study environment for visual learners?',opts:['Dark quiet room','Visually organized, colorful space','Loud music','Crowded café'],a:1},
+  ],
+  audio:[
+    {q:'Audio learners learn best through:',opts:['Reading','Listening','Drawing','Writing'],a:1},
+    {q:'The spacing effect helps:',opts:['Short-term memory','Long-term retention','Speed reading','Creativity'],a:1},
+    {q:'Ebbinghaus studied:',opts:['Sleep','The forgetting curve','Visual processing','Music'],a:1},
+    {q:'Podcasts benefit audio learners by:',opts:['Showing images','Providing verbal explanations','Offering quizzes','Forcing reading'],a:1},
+    {q:'Mnemonics are useful for:',opts:['Visual recall','Memorizing spoken sequences','Physical practice','Color coding'],a:1},
+  ],
+  text:[
+    {q:'Text learners prefer:',opts:['Videos','Written explanations','Group discussion','Audio narration'],a:1},
+    {q:'SMART goals are:',opts:['Vague aspirations','Specific, Measurable, Achievable, Relevant, Time-bound','Simple Monthly Action Repeatable Tasks','Social Media and Reflective Thinking'],a:1},
+    {q:'Deep work refers to:',opts:['Sleeping deeply','Distraction-free focused concentration','Multitasking','Shallow reading'],a:1},
+    {q:'Reading benefits which skill most?',opts:['Motor coordination','Vocabulary and comprehension','Spatial awareness','Hearing'],a:1},
+    {q:'Cornell note-taking method helps by:',opts:['Adding drawings','Organizing notes with cues and summaries','Color coding','Audio recording'],a:1},
+  ],
+  interactive:[
+    {q:'Hands-on learners learn best by:',opts:['Listening to lectures','Doing and experimenting','Reading textbooks','Watching others'],a:1},
+    {q:'Gamification improves learning by:',opts:['Making it harder','Adding rewards and engagement','Removing feedback','Reducing interaction'],a:1},
+    {q:'Spaced repetition is best for:',opts:['Cramming','Long-term retention of facts','Improving physical skills','Creative writing'],a:1},
+    {q:'Interactive learners prefer:',opts:['Silent reading rooms','Labs, projects, simulations','Lectures only','Passive video watching'],a:1},
+    {q:'Retrieval practice improves:',opts:['Speed reading','Memory recall through testing','Physical strength','Artistic ability'],a:1},
+  ]
+};
+
+let currentTest = null;
+let currentQIdx = 0;
+let currentTestScore = 0;
+let selectedAnswer = null;
+let answered = false;
+
+function updateTestModes(){
+  const s = state.learningScores||{};
+  ['visual','audio','text','interactive'].forEach(k=>{
+    const card = document.getElementById('tmode-'+k);
+    const score = document.getElementById('tscore-'+k);
+    if(s[k]>0){
+      card.classList.add('done');
+      score.textContent = `Score: ${s[k]}/15`;
+    } else {
+      card.classList.remove('done');
+      score.textContent = '';
+    }
+  });
+}
+
+function startTest(mode){
+  currentTest = mode;
+  currentQIdx = 0;
+  currentTestScore = 0;
+  selectedAnswer = null;
+  answered = false;
+  document.getElementById('quiz-panel').classList.remove('hidden');
+  document.getElementById('test-done-panel').classList.add('hidden');
+  document.getElementById('quiz-mode-label').textContent = mode.toUpperCase()+' TEST';
+  renderQuestion();
+  document.getElementById('quiz-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function renderQuestion(){
+  const qs = TEST_QUESTIONS[currentTest];
+  if(currentQIdx>=qs.length){
+    finishTest(); return;
+  }
+  const q = qs[currentQIdx];
+  document.getElementById('quiz-level-label').textContent = `Question ${currentQIdx+1} of ${qs.length} — Score so far: ${currentTestScore}/${currentQIdx}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='quiz-opt'; b.textContent=opt;
+    b.onclick=()=>selectAnswer(i,q.a,b);
+    opts.appendChild(b);
+  });
+  document.getElementById('quiz-feedback').classList.add('hidden');
+  document.getElementById('quiz-next-btn').classList.add('hidden');
+  answered=false; selectedAnswer=null;
+}
+
+function selectAnswer(idx, correct, btn){
+  if(answered) return;
+  answered=true; selectedAnswer=idx;
+  document.querySelectorAll('.quiz-opt').forEach((b,i)=>{
+    if(i===correct) b.classList.add('correct');
+    else if(i===idx) b.classList.add('wrong');
+  });
+  if(idx===correct){ currentTestScore++; }
+  const fb=document.getElementById('quiz-feedback');
+  fb.textContent = idx===correct?'✅ Correct!':'❌ Incorrect — the right answer is highlighted in green.';
+  fb.classList.remove('hidden');
+  document.getElementById('quiz-next-btn').classList.remove('hidden');
+}
+
+function quizNext(){
+  currentQIdx++;
+  renderQuestion();
+}
+
+async function finishTest(){
+  document.getElementById('quiz-panel').classList.add('hidden');
+  if(!state.learningScores) state.learningScores={visual:0,audio:0,text:0,interactive:0};
+  state.learningScores[currentTest]=currentTestScore;
+
+  // Persist to MongoDB
+  const token = localStorage.getItem('dl_token');
+  if(token){
+    try{ await apiCall('/scores','PATCH',{ learningScores: state.learningScores }, token); }
+    catch(e){ console.warn('Score sync failed',e); }
+  }
+  localStorage.setItem('dl_current',JSON.stringify({...state}));
+
+  updateTestModes();
+  const all = Object.values(state.learningScores).every(v=>v>0);
+  if(all){
+    const best=Object.entries(state.learningScores).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('test-done-msg').textContent=`You're a ${best[0]} learner! Score: ${best[1]}/15.`;
+    document.getElementById('test-done-panel').classList.remove('hidden');
+  } else {
+    const msg=document.createElement('div');
+    msg.className='dash-card center mt-2';
+    msg.style.cssText='padding:1rem;';
+    msg.innerHTML=`<p style="font-size:0.85rem;color:var(--muted)">✅ ${currentTest} test done — Score: <strong style="color:var(--gold2)">${currentTestScore}/15</strong>. Continue the other tests!</p>`;
+    document.getElementById('tab-learn').insertBefore(msg, document.getElementById('quiz-panel'));
+    setTimeout(()=>msg.remove(),4000);
+  }
+  updateScoreDisplay();
+}
+
+// ════════════════════════════════════════════
+// AI CHAT — Powered by Google Gemini 2.5 Flash
+// ════════════════════════════════════════════
+let aiChatLocked = false; // prevent double sends
+
+function toggleAI(){
+  const modal=document.getElementById('ai-modal');
+  modal.classList.toggle('open');
+}
+
+async function sendAI(){
+  if(aiChatLocked) return;
+  const inp=document.getElementById('ai-input');
+  const text=inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  appendMsg(text,'user');
+  aiChatLocked = true;
+
+  const typing=appendTyping();
+  const token = localStorage.getItem('dl_token');
+
+  try {
+    const data = await apiCall('/ai','POST',{
+      message:      text,
+      userName:     state.name     || '',
+      userDream:    state.dream    || '',
+      userStatus:   state.status   || '',
+      userLearning: state.learning || []
+    }, token);
+    typing.remove();
+    appendMsg(data.reply, 'ai');
+    if(data.fallback){
+      // Show subtle note that Gemini key isn't configured
+      const note = document.createElement('div');
+      note.style.cssText='font-size:0.68rem;color:rgba(240,234,255,0.25);text-align:center;padding:2px 0';
+      note.textContent='(add GEMINI_API_KEY to .env for full AI)';
+      document.getElementById('ai-messages').appendChild(note);
+    }
+  } catch(err) {
+    typing.remove();
+    appendMsg("I'm having a little connection trouble right now. Please make sure the backend server is running on port 5000! 🙏", 'ai');
+  } finally {
+    aiChatLocked = false;
+  }
+}
+
+function appendMsg(text,role){
+  const msgs=document.getElementById('ai-messages');
+  const div=document.createElement('div');
+  div.className=`msg msg-${role}`;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+function appendTyping(){
+  const msgs=document.getElementById('ai-messages');
+  const div=document.createElement('div');
+  div.className='msg msg-ai';
+  div.innerHTML='<div class="typing-dots"><span></span><span></span><span></span></div>';
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+// ════════════════════════════════════════════
+// INIT — auto-login if JWT token exists
+// ════════════════════════════════════════════
+(function(){
+  if(localStorage.getItem('dl_logged')==='true'){
+    const u=JSON.parse(localStorage.getItem('dl_current')||'{}');
+    const t=localStorage.getItem('dl_token');
+    if(u.email && t){ Object.assign(state,u); loadDashboard(); }
+  }
+})();
+</script>
+</body>
+</html>
